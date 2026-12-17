@@ -22,9 +22,9 @@ body {
 }
 
 @keyframes gradient {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
 }
 
 .card {
@@ -33,10 +33,10 @@ body {
     background: white;
     padding: 25px;
     border-radius: 20px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    box-shadow: 0 8px 25px rgba(0,0,0,.3);
 }
 
-h1, h2 {
+h1,h2 {
     text-align: center;
     color: #333;
 }
@@ -63,12 +63,11 @@ button {
 }
 
 button:hover {
-    opacity: 0.9;
+    opacity: .9;
 }
 
 button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+    opacity: .6;
 }
 
 #status {
@@ -76,13 +75,8 @@ button:disabled {
     font-weight: bold;
 }
 
-.success {
-    color: green;
-}
-
-.error {
-    color: red;
-}
+.success {color: green;}
+.error {color: red;}
 
 #dashboard {
     display: none;
@@ -118,13 +112,11 @@ tr:nth-child(even) {
 .small {
     text-align: center;
     color: #777;
-    font-size: 13px;
 }
 
 #logout {
     background: #555;
 }
-
 </style>
 </head>
 
@@ -135,15 +127,15 @@ tr:nth-child(even) {
 <div class="card">
     <h1>🌈 User Portal</h1>
 
-    <p class="small">Enter an alphabet and a number below.</p>
+    <p class="small">Enter an alphabet and a number.</p>
 
     <form id="submissionForm">
+
         <input
             type="text"
             id="username"
             placeholder="Enter alphabet (A-Z)"
             maxlength="1"
-            pattern="[A-Za-z]"
             required
         >
 
@@ -158,17 +150,21 @@ tr:nth-child(even) {
         <button type="submit" id="submitButton">
             Submit
         </button>
+
     </form>
 
     <p id="status" aria-live="polite"></p>
 </div>
 
+
 <!-- ADMIN LOGIN -->
 
 <div class="card" id="loginCard">
+
     <h2>🔐 TomAdmin Login</h2>
 
     <form id="loginForm">
+
         <input
             type="text"
             id="adminUser"
@@ -188,8 +184,11 @@ tr:nth-child(even) {
         <button type="submit">
             Open Dashboard
         </button>
+
     </form>
+
 </div>
+
 
 <!-- ADMIN DASHBOARD -->
 
@@ -206,7 +205,9 @@ tr:nth-child(even) {
     </button>
 
     <div class="table-container">
+
         <table>
+
             <thead>
                 <tr>
                     <th>ID</th>
@@ -221,7 +222,9 @@ tr:nth-child(even) {
                     <td colspan="4">No submissions loaded</td>
                 </tr>
             </tbody>
+
         </table>
+
     </div>
 
     <button id="logout">
@@ -230,7 +233,34 @@ tr:nth-child(even) {
 
 </div>
 
+
 <script>
+
+const API = "/api";
+
+async function apiRequest(action, options = {}) {
+
+    const response = await fetch(
+        `${API}?action=${action}`,
+        {
+            credentials: "same-origin",
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
+                ...(options.headers || {})
+            }
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Request failed");
+    }
+
+    return data;
+}
+
 
 // USER SUBMISSION
 
@@ -243,7 +273,7 @@ document.getElementById("submissionForm")
         document.getElementById("username").value.trim();
 
     const number =
-        document.getElementById("password").value;
+        document.getElementById("password").value.trim();
 
     const status =
         document.getElementById("status");
@@ -252,14 +282,15 @@ document.getElementById("submissionForm")
         document.getElementById("submitButton");
 
     if (!/^[a-z]$/i.test(alphabet)) {
-        status.textContent = "Please enter one alphabet (A-Z).";
+        status.textContent = "Enter one alphabet (A-Z).";
         status.className = "error";
         return;
     }
 
-    if (number.trim() === "" ||
+    if (number === "" ||
         !Number.isSafeInteger(Number(number))) {
-        status.textContent = "Please enter a valid whole number.";
+
+        status.textContent = "Enter a valid whole number.";
         status.className = "error";
         return;
     }
@@ -269,24 +300,17 @@ document.getElementById("submissionForm")
 
     try {
 
-        const response = await fetch("/api?action=submit", {
+        await apiRequest("submit", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify({
                 alphabet: alphabet.toUpperCase(),
                 number: Number(number)
             })
         });
 
-        const data = await response.json();
+        status.textContent =
+            "✅ Complete! Thank you.";
 
-        if (!response.ok) {
-            throw new Error(data.error || "Submission failed");
-        }
-
-        status.textContent = "✅ Complete! Thank you.";
         status.className = "success";
 
         document.getElementById("username").value = "";
@@ -322,27 +346,21 @@ document.getElementById("loginForm")
 
     try {
 
-        const response = await fetch("/api?action=login", {
+        await apiRequest("login", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
             body: JSON.stringify({
                 username,
                 password
             })
         });
 
-        const data = await response.json();
+        document.getElementById("loginCard").style.display = "none";
 
-        if (!response.ok) {
-            throw new Error(data.error || "Login failed");
-        }
+        document.getElementById("dashboard").style.display = "block";
 
-        // Secure session support must be implemented
-        // on the server before dashboard access is enabled.
+        document.getElementById("adminPass").value = "";
 
-        alert("Login accepted, but secure dashboard session setup is pending.");
+        await loadSubmissions();
 
     } catch(error) {
 
@@ -353,12 +371,64 @@ document.getElementById("loginForm")
 });
 
 
-// LOAD SUBMISSION HISTORY
-// Requires secure admin session support on the server.
+// LOAD HISTORY
 
 async function loadSubmissions() {
 
-    alert("Dashboard history requires secure session authentication, which is not configured yet.");
+    const table =
+        document.getElementById("userTable");
+
+    table.innerHTML =
+        '<tr><td colspan="4">Loading...</td></tr>';
+
+    try {
+
+        const data = await apiRequest("submissions");
+
+        table.innerHTML = "";
+
+        document.getElementById("totalCount").textContent =
+            "Total submissions: " + data.submissions.length;
+
+        if (data.submissions.length === 0) {
+
+            table.innerHTML =
+                '<tr><td colspan="4">No submissions yet.</td></tr>';
+
+            return;
+        }
+
+        data.submissions.forEach(user => {
+
+            const row = document.createElement("tr");
+
+            [
+                user.id,
+                user.alphabet,
+                user.number,
+                new Date(user.created_at).toLocaleString()
+            ].forEach(value => {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+                row.appendChild(cell);
+
+            });
+
+            table.appendChild(row);
+
+        });
+
+    } catch(error) {
+
+        table.innerHTML =
+            '<tr><td colspan="4">❌ ' +
+            error.message +
+            '</td></tr>';
+
+    }
 
 }
 
@@ -366,10 +436,29 @@ async function loadSubmissions() {
 // LOGOUT
 
 document.getElementById("logout")
-.addEventListener("click", function() {
+.addEventListener("click", async function() {
+
+    try {
+
+        await apiRequest("logout", {
+            method: "POST",
+            body: JSON.stringify({})
+        });
+
+    } catch(error) {
+
+        console.error(error);
+
+    }
 
     document.getElementById("dashboard").style.display = "none";
+
     document.getElementById("loginCard").style.display = "block";
+
+    document.getElementById("userTable").innerHTML = "";
+
+    document.getElementById("totalCount").textContent =
+        "Total submissions: 0";
 
 });
 
@@ -377,3 +466,4 @@ document.getElementById("logout")
 
 </body>
 </html>
+
