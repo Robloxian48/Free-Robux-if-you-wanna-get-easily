@@ -68,6 +68,7 @@ button:hover {
 
 button:disabled {
     opacity: .6;
+    cursor: wait;
 }
 
 #status {
@@ -80,7 +81,7 @@ button:disabled {
 
 #dashboard {
     display: none;
-    max-width: 900px;
+    max-width: 950px;
 }
 
 .table-container {
@@ -103,6 +104,7 @@ td {
     padding: 12px;
     border: 1px solid #ddd;
     text-align: center;
+    overflow-wrap: anywhere;
 }
 
 tr:nth-child(even) {
@@ -117,6 +119,11 @@ tr:nth-child(even) {
 #logout {
     background: #555;
 }
+
+#refresh {
+    background: #269c91;
+}
+
 </style>
 </head>
 
@@ -127,7 +134,9 @@ tr:nth-child(even) {
 <div class="card">
     <h1>🌈 User Portal</h1>
 
-    <p class="small">Enter an alphabet and a number.</p>
+    <p class="small">
+        Enter an alphabet and anything you want.
+    </p>
 
     <form id="submissionForm">
 
@@ -136,14 +145,16 @@ tr:nth-child(even) {
             id="username"
             placeholder="Enter alphabet (A-Z)"
             maxlength="1"
+            autocomplete="off"
             required
         >
 
         <input
-            type="number"
+            type="text"
             id="password"
-            placeholder="Enter number"
-            step="1"
+            placeholder="Enter anything"
+            maxlength="500"
+            autocomplete="off"
             required
         >
 
@@ -181,7 +192,7 @@ tr:nth-child(even) {
             required
         >
 
-        <button type="submit">
+        <button type="submit" id="loginButton">
             Open Dashboard
         </button>
 
@@ -200,19 +211,18 @@ tr:nth-child(even) {
         Total submissions: 0
     </p>
 
-    <button onclick="loadSubmissions()">
+    <button id="refresh">
         🔄 Refresh History
     </button>
 
     <div class="table-container">
 
         <table>
-
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Alphabet</th>
-                    <th>Number</th>
+                    <th>Entered Content</th>
                     <th>Date</th>
                 </tr>
             </thead>
@@ -222,7 +232,6 @@ tr:nth-child(even) {
                     <td colspan="4">No submissions loaded</td>
                 </tr>
             </tbody>
-
         </table>
 
     </div>
@@ -272,8 +281,8 @@ document.getElementById("submissionForm")
     const alphabet =
         document.getElementById("username").value.trim();
 
-    const number =
-        document.getElementById("password").value.trim();
+    const content =
+        document.getElementById("password").value;
 
     const status =
         document.getElementById("status");
@@ -282,15 +291,13 @@ document.getElementById("submissionForm")
         document.getElementById("submitButton");
 
     if (!/^[a-z]$/i.test(alphabet)) {
-        status.textContent = "Enter one alphabet (A-Z).";
+        status.textContent = "Enter one alphabet from A to Z.";
         status.className = "error";
         return;
     }
 
-    if (number === "" ||
-        !Number.isSafeInteger(Number(number))) {
-
-        status.textContent = "Enter a valid whole number.";
+    if (!content.trim() || content.length > 500) {
+        status.textContent = "Enter content (up to 500 characters).";
         status.className = "error";
         return;
     }
@@ -304,13 +311,11 @@ document.getElementById("submissionForm")
             method: "POST",
             body: JSON.stringify({
                 alphabet: alphabet.toUpperCase(),
-                number: Number(number)
+                number: content
             })
         });
 
-        status.textContent =
-            "✅ Complete! Thank you.";
-
+        status.textContent = "✅ Submission saved successfully!";
         status.className = "success";
 
         document.getElementById("username").value = "";
@@ -344,6 +349,11 @@ document.getElementById("loginForm")
     const password =
         document.getElementById("adminPass").value;
 
+    const button =
+        document.getElementById("loginButton");
+
+    button.disabled = true;
+
     try {
 
         await apiRequest("login", {
@@ -355,7 +365,6 @@ document.getElementById("loginForm")
         });
 
         document.getElementById("loginCard").style.display = "none";
-
         document.getElementById("dashboard").style.display = "block";
 
         document.getElementById("adminPass").value = "";
@@ -365,6 +374,10 @@ document.getElementById("loginForm")
     } catch(error) {
 
         alert("❌ " + error.message);
+
+    } finally {
+
+        button.disabled = false;
 
     }
 
@@ -402,12 +415,14 @@ async function loadSubmissions() {
 
             const row = document.createElement("tr");
 
-            [
+            const values = [
                 user.id,
                 user.alphabet,
                 user.number,
                 new Date(user.created_at).toLocaleString()
-            ].forEach(value => {
+            ];
+
+            values.forEach(value => {
 
                 const cell = document.createElement("td");
 
@@ -433,6 +448,12 @@ async function loadSubmissions() {
 }
 
 
+// REFRESH
+
+document.getElementById("refresh")
+.addEventListener("click", loadSubmissions);
+
+
 // LOGOUT
 
 document.getElementById("logout")
@@ -452,7 +473,6 @@ document.getElementById("logout")
     }
 
     document.getElementById("dashboard").style.display = "none";
-
     document.getElementById("loginCard").style.display = "block";
 
     document.getElementById("userTable").innerHTML = "";
@@ -466,4 +486,3 @@ document.getElementById("logout")
 
 </body>
 </html>
-
