@@ -1,0 +1,19 @@
+
+{
+  "version": 2,
+  "functions": {
+    "index.js": {
+      "includeFiles": "package.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": "/index.js"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
