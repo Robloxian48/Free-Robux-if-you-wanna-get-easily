@@ -1,88 +1,128 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TomAdmin Portal</title>
 
 <style>
-
-body{
-    font-family:Arial,sans-serif;
-    background:linear-gradient(135deg,#ff6b6b,#4ecdc4,#45b7d1);
-    background-size:400% 400%;
-    animation:gradient 8s ease infinite;
-    margin:0;
-    padding:20px;
+* {
+    box-sizing: border-box;
 }
 
-@keyframes gradient{
-    0%{background-position:0% 50%;}
-    50%{background-position:100% 50%;}
-    100%{background-position:0% 50%;}
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ff6b6b,#4ecdc4,#45b7d1);
+    background-size: 400% 400%;
+    animation: gradient 8s ease infinite;
+    margin: 0;
+    padding: 20px;
+    min-height: 100vh;
 }
 
-.card{
-    max-width:500px;
-    margin:20px auto;
-    background:white;
-    padding:25px;
-    border-radius:20px;
-    box-shadow:0 8px 25px rgba(0,0,0,0.3);
+@keyframes gradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
-h1,h2{
-    text-align:center;
-    color:#333;
+.card {
+    max-width: 550px;
+    margin: 20px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
 }
 
-input{
-    width:95%;
-    padding:12px;
-    margin:10px 0;
-    border-radius:10px;
-    border:2px solid #ddd;
+h1, h2 {
+    text-align: center;
+    color: #333;
 }
 
-button{
-    width:100%;
-    padding:12px;
-    border:none;
-    border-radius:10px;
-    background:linear-gradient(45deg,#ff416c,#ff4b2b);
-    color:white;
-    font-size:16px;
-    cursor:pointer;
+input {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 2px solid #ddd;
+    font-size: 16px;
 }
 
-button:hover{
-    transform:scale(1.03);
+button {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(45deg,#ff416c,#ff4b2b);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 8px;
 }
 
-#status{
-    text-align:center;
-    font-weight:bold;
-    color:green;
+button:hover {
+    opacity: 0.9;
 }
 
-table{
-    width:100%;
-    border-collapse:collapse;
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
 
-th{
-    background:#4ecdc4;
-    color:white;
-    padding:10px;
+#status {
+    text-align: center;
+    font-weight: bold;
 }
 
-td{
-    padding:10px;
-    border:1px solid #ddd;
-    text-align:center;
+.success {
+    color: green;
 }
 
-#dashboard{
-    display:none;
+.error {
+    color: red;
+}
+
+#dashboard {
+    display: none;
+    max-width: 900px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th {
+    background: #4ecdc4;
+    color: white;
+    padding: 12px;
+}
+
+td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: center;
+}
+
+tr:nth-child(even) {
+    background: #f5f5f5;
+}
+
+.small {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+}
+
+#logout {
+    background: #555;
 }
 
 </style>
@@ -90,87 +130,248 @@ td{
 
 <body>
 
-<div class="card">
-<h1>🌈 User Portal</h1>
-
-<input type="text" id="username" placeholder="Enter Username">
-<input type="password" id="password" placeholder="Enter Password">
-
-<button onclick="submitUser()">Submit</button>
-
-<p id="status"></p>
-</div>
+<!-- USER PORTAL -->
 
 <div class="card">
-<h2>🔐 TomAdmin Login</h2>
+    <h1>🌈 User Portal</h1>
 
-<input type="text" id="adminUser" placeholder="Admin Username">
-<input type="password" id="adminPass" placeholder="Admin Password">
+    <p class="small">Enter an alphabet and a number below.</p>
 
-<button onclick="adminLogin()">Open Dashboard</button>
+    <form id="submissionForm">
+        <input
+            type="text"
+            id="username"
+            placeholder="Enter alphabet (A-Z)"
+            maxlength="1"
+            pattern="[A-Za-z]"
+            required
+        >
+
+        <input
+            type="number"
+            id="password"
+            placeholder="Enter number"
+            step="1"
+            required
+        >
+
+        <button type="submit" id="submitButton">
+            Submit
+        </button>
+    </form>
+
+    <p id="status" aria-live="polite"></p>
 </div>
+
+<!-- ADMIN LOGIN -->
+
+<div class="card" id="loginCard">
+    <h2>🔐 TomAdmin Login</h2>
+
+    <form id="loginForm">
+        <input
+            type="text"
+            id="adminUser"
+            placeholder="Admin Username"
+            autocomplete="username"
+            required
+        >
+
+        <input
+            type="password"
+            id="adminPass"
+            placeholder="Admin Password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">
+            Open Dashboard
+        </button>
+    </form>
+</div>
+
+<!-- ADMIN DASHBOARD -->
 
 <div class="card" id="dashboard">
-<h2>👑 TomAdmin Dashboard</h2>
 
-<table id="userTable">
-<tr>
-<th>Username</th>
-<th>Password</th>
-</tr>
-</table>
+    <h2>👑 TomAdmin Dashboard</h2>
+
+    <p id="totalCount" class="small">
+        Total submissions: 0
+    </p>
+
+    <button onclick="loadSubmissions()">
+        🔄 Refresh History
+    </button>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Alphabet</th>
+                    <th>Number</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody id="userTable">
+                <tr>
+                    <td colspan="4">No submissions loaded</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button id="logout">
+        Logout
+    </button>
+
 </div>
 
 <script>
 
-let users=[];
+// USER SUBMISSION
 
-function submitUser(){
+document.getElementById("submissionForm")
+.addEventListener("submit", async function(event) {
 
-let username=document.getElementById("username").value;
-let password=document.getElementById("password").value;
+    event.preventDefault();
 
-users.push({
-username:username,
-password:password
+    const alphabet =
+        document.getElementById("username").value.trim();
+
+    const number =
+        document.getElementById("password").value;
+
+    const status =
+        document.getElementById("status");
+
+    const button =
+        document.getElementById("submitButton");
+
+    if (!/^[a-z]$/i.test(alphabet)) {
+        status.textContent = "Please enter one alphabet (A-Z).";
+        status.className = "error";
+        return;
+    }
+
+    if (number.trim() === "" ||
+        !Number.isSafeInteger(Number(number))) {
+        status.textContent = "Please enter a valid whole number.";
+        status.className = "error";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+
+    try {
+
+        const response = await fetch("/api?action=submit", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                alphabet: alphabet.toUpperCase(),
+                number: Number(number)
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Submission failed");
+        }
+
+        status.textContent = "✅ Complete! Thank you.";
+        status.className = "success";
+
+        document.getElementById("username").value = "";
+        document.getElementById("password").value = "";
+
+    } catch(error) {
+
+        status.textContent = "❌ " + error.message;
+        status.className = "error";
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Submit";
+
+    }
+
 });
 
-document.getElementById("status").innerHTML=
-"✅ Complete! Thank you.";
 
-document.getElementById("username").value="";
-document.getElementById("password").value="";
-}
+// ADMIN LOGIN
 
-function adminLogin(){
+document.getElementById("loginForm")
+.addEventListener("submit", async function(event) {
 
-let adminUser=document.getElementById("adminUser").value;
-let adminPass=document.getElementById("adminPass").value;
+    event.preventDefault();
 
-if(adminUser==="tomadmin" && adminPass==="tom123"){
+    const username =
+        document.getElementById("adminUser").value;
 
-document.getElementById("dashboard").style.display="block";
+    const password =
+        document.getElementById("adminPass").value;
 
-let table=document.getElementById("userTable");
+    try {
 
-table.innerHTML=`
-<tr>
-<th>Username</th>
-<th>Password</th>
-</tr>`;
+        const response = await fetch("/api?action=login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username,
+                password
+            })
+        });
 
-users.forEach(user=>{
-table.innerHTML+=`
-<tr>
-<td>${user.username}</td>
-<td>${user.password}</td>
-</tr>`;
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Login failed");
+        }
+
+        // Secure session support must be implemented
+        // on the server before dashboard access is enabled.
+
+        alert("Login accepted, but secure dashboard session setup is pending.");
+
+    } catch(error) {
+
+        alert("❌ " + error.message);
+
+    }
+
 });
 
-}else{
-alert("❌ Access Denied");
+
+// LOAD SUBMISSION HISTORY
+// Requires secure admin session support on the server.
+
+async function loadSubmissions() {
+
+    alert("Dashboard history requires secure session authentication, which is not configured yet.");
+
 }
-}
+
+
+// LOGOUT
+
+document.getElementById("logout")
+.addEventListener("click", function() {
+
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginCard").style.display = "block";
+
+});
 
 </script>
 
